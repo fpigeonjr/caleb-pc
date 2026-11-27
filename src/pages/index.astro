@@ -1,0 +1,963 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  AUSTIN_SYNERGY_STOPS,
+  BAZZITE_COMPAT_MATRIX,
+  CHECKLIST_PHASES,
+  CURRENT_HARDWARE_AUDIT,
+  DEFAULT_SSD_REFS,
+  MICRO_CENTER_AUSTIN,
+  PART_SLOTS,
+  UPGRADE_META,
+  UPGRADE_PRESETS,
+  getPresetBaselineTotal,
+} from '../data/upgradeData';
+
+const fmtMoney = (n: number): string =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(n);
+
+const fmtWhole = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`;
+
+const defaultParts = PART_SLOTS.map((slot) => {
+  const opt = slot.options.find((o) => o.id === slot.defaultOptionId) ?? slot.options[0];
+  return { slot, opt };
+});
+
+const initialSubtotal = defaultParts.reduce((sum, { opt }) => sum + opt.price, 0);
+const initialOnlineParts = defaultParts.filter(({ opt }) => opt.defaultChannel === 'online');
+const initialMcParts = defaultParts.filter(({ opt }) => opt.defaultChannel === 'microcenter');
+const initialKeepParts = defaultParts.filter(({ opt }) => opt.defaultChannel === 'keep');
+const initialOnlineTotal = initialOnlineParts.reduce((sum, { opt }) => sum + opt.price, 0);
+const initialMcTotal = initialMcParts.reduce((sum, { opt }) => sum + opt.price, 0);
+const initialTaxRatePct = Number((UPGRADE_META.defaultTaxRate * 100).toFixed(2));
+const initialTaxAmount = initialSubtotal * UPGRADE_META.defaultTaxRate;
+const initialOtd = initialSubtotal + initialTaxAmount;
+const initialDelta = initialSubtotal - UPGRADE_META.budgetTarget;
+const initialPct = Math.min(100, Math.max(0, (initialSubtotal / Math.max(1, UPGRADE_META.budgetTarget)) * 100));
+const initialTargetLabel = fmtWhole(UPGRADE_META.budgetTarget);
+
+const initialBadgeClass =
+  initialDelta <= 0
+    ? 'inline-flex items-center rounded-full border border-ctp-green/40 bg-ctp-green/15 px-2.5 py-0.5 text-xs font-semibold text-ctp-green'
+    : initialDelta <= 100
+      ? 'inline-flex items-center rounded-full border border-ctp-peach/45 bg-ctp-peach/15 px-2.5 py-0.5 text-xs font-semibold text-ctp-peach'
+      : 'inline-flex items-center rounded-full border border-ctp-red/45 bg-ctp-red/15 px-2.5 py-0.5 text-xs font-semibold text-ctp-red';
+
+const initialBarClass =
+  initialDelta <= 0
+    ? 'h-full rounded-full bg-gradient-to-r from-ctp-blue to-ctp-green transition-all duration-300'
+    : initialDelta <= 100
+      ? 'h-full rounded-full bg-gradient-to-r from-ctp-yellow to-ctp-peach transition-all duration-300'
+      : 'h-full rounded-full bg-gradient-to-r from-ctp-peach to-ctp-red transition-all duration-300';
+
+const totalChecklistSteps = CHECKLIST_PHASES.reduce((sum, p) => sum + p.items.length, 0);
+
+const ssdSlot = PART_SLOTS.find((s) => s.id === 'ssd')!;
+const online1 = ssdSlot.options.find((o) => o.id === DEFAULT_SSD_REFS.online1Tb)!;
+const mc1 = ssdSlot.options.find((o) => o.id === DEFAULT_SSD_REFS.mc1Tb)!;
+const online2 = ssdSlot.options.find((o) => o.id === DEFAULT_SSD_REFS.online2Tb)!;
+const initialSsdDelta = online2.price - online1.price;
+const initialPerTb1 = online1.price;
+const initialPerTb2 = online2.price / 2;
+
+const auditBadgeClass = (tone: 'red' | 'yellow' | 'green' | 'blue'): string => {
+  if (tone === 'red') return 'border-ctp-red/45 bg-ctp-red/15 text-ctp-red';
+  if (tone === 'yellow') return 'border-ctp-yellow/45 bg-ctp-yellow/15 text-ctp-yellow';
+  if (tone === 'blue') return 'border-ctp-blue/45 bg-ctp-blue/15 text-ctp-blue';
+  return 'border-ctp-green/45 bg-ctp-green/15 text-ctp-green';
+};
+
+const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
+  if (tone === 'teal') return 'border-ctp-teal/40 bg-ctp-teal/10 text-ctp-teal';
+  if (tone === 'yellow') return 'border-ctp-yellow/40 bg-ctp-yellow/10 text-ctp-yellow';
+  return 'border-ctp-green/40 bg-ctp-green/10 text-ctp-green';
+};
+---
+
+<Layout>
+  <div class="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+    <!-- Hero Header -->
+    <header class="card-panel rounded-2xl p-5 sm:p-7">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="rounded-full border border-ctp-blue/45 bg-ctp-blue/15 px-2.5 py-0.5 text-ctp-blue">
+              All-AMD → Bazzite Linux
+            </span>
+            <span class="rounded-full border border-ctp-mauve/40 bg-ctp-mauve/10 px-2.5 py-0.5 text-ctp-mauve">
+              Online + Micro Center Austin
+            </span>
+            <span class="rounded-full border border-ctp-green/40 bg-ctp-green/10 px-2.5 py-0.5 text-ctp-green">
+              Clean NVMe Wipe · Keep RX 6700 XT
+            </span>
+          </div>
+          <h1 class="mt-3 text-2xl font-bold tracking-tight text-ctp-text sm:text-3xl">
+            Caleb’s PC — AM4 Upgrade &amp; Bazzite Linux Planner
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ctp-subtext0">
+            Interactive upgrade configurator built around Caleb’s audited <strong class="text-ctp-text">RX 6700 XT 12GB</strong> +
+            <strong class="text-ctp-text">Gigabyte B450M DS3H V2</strong> rig. Compare budget Bazzite-ready,
+            clean-wipe AM4, high-refresh 1440p, and AM5 mATX jump tiers, edit live Black Friday prices, and follow
+            the exact BIOS F1 → F68 &amp; Bazzite clean-install checklist.
+          </p>
+        </div>
+
+        <div class="card-panel-subtle flex shrink-0 flex-col gap-1.5 rounded-xl p-3.5 text-xs lg:w-76">
+          <div class="flex items-center justify-between text-ctp-subtext0">
+            <span>Pricing snapshot</span>
+            <span class="font-mono font-semibold text-ctp-lavender">{UPGRADE_META.lastVerified}</span>
+          </div>
+          <div class="flex items-center justify-between text-ctp-subtext0">
+            <span>Keeping GPU</span>
+            <span class="font-medium text-ctp-green">RX 6700 XT 12GB</span>
+          </div>
+          <div class="flex items-center justify-between text-ctp-subtext0">
+            <span>Target OS</span>
+            <span class="font-medium text-ctp-blue">Bazzite KDE Plasma</span>
+          </div>
+          <div class="flex items-center justify-between text-ctp-subtext0">
+            <span>BIOS Alert</span>
+            <span class="font-semibold text-ctp-red">F1 (2020) → Flash F68+</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets (totals computed dynamically from PART_SLOTS) -->
+      <div class="mt-5 border-t border-ctp-surface0 pt-4">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-ctp-overlay2">Upgrade Tier Presets</span>
+          <span class="text-xs text-ctp-overlay1">Pick a budget tier, then swap parts or type live Black Friday deals below</span>
+        </div>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {
+            UPGRADE_PRESETS.map((preset) => {
+              const presetTotal = getPresetBaselineTotal(preset);
+              return (
+                <button
+                  type="button"
+                  data-preset-btn={preset.id}
+                  aria-pressed="false"
+                  class="cursor-pointer rounded-xl border border-ctp-surface1 bg-ctp-mantle/80 px-3 py-1.5 text-left transition hover:border-ctp-surface2 hover:bg-ctp-surface0/60"
+                >
+                  <div class="text-xs font-semibold text-ctp-text">
+                    {preset.name} ({fmtWhole(presetTotal)})
+                  </div>
+                  <div class="text-[11px] text-ctp-subtext0">{preset.tagline}</div>
+                </button>
+              );
+            })
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Budget & Store Split HUD -->
+    <section
+      aria-label="Live Upgrade Budget Summary"
+      class="card-panel sticky top-2 z-30 mt-4 rounded-2xl p-4 shadow-xl shadow-black/35"
+    >
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Left: Subtotal & Budget Progress -->
+        <div class="flex-1">
+          <div class="flex flex-wrap items-baseline gap-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-ctp-overlay2">Upgrade Total</span>
+            <span id="hud-subtotal" class="font-mono text-2xl font-bold text-ctp-text">{fmtMoney(initialSubtotal)}</span>
+            <span id="hud-budget-badge" class={initialBadgeClass}>
+              {
+                initialDelta <= 0
+                  ? `${fmtMoney(Math.abs(initialDelta))} under ${initialTargetLabel} goal`
+                  : `${fmtMoney(initialDelta)} over ${initialTargetLabel} goal`
+              }
+            </span>
+            <span
+              id="hud-override-count"
+              class="hidden rounded-full border border-ctp-peach/40 bg-ctp-peach/15 px-2 py-0.5 text-[11px] font-medium text-ctp-peach"
+            >
+              0 custom prices
+            </span>
+          </div>
+
+          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-ctp-surface0">
+            <div id="hud-progress-bar" class={initialBarClass} style={`width: ${initialPct.toFixed(1)}%`}></div>
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ctp-subtext0">
+            <span>
+              <span class="inline-block h-2 w-2 rounded-full bg-ctp-mauve"></span>
+              Online:{' '}
+              <strong id="hud-online-total" class="font-mono text-ctp-text">
+                {fmtMoney(initialOnlineTotal)} ({initialOnlineParts.length})
+              </strong>
+            </span>
+            <span>
+              <span class="inline-block h-2 w-2 rounded-full bg-ctp-blue"></span>
+              MC Austin:{' '}
+              <strong id="hud-mc-total" class="font-mono text-ctp-text">
+                {fmtMoney(initialMcTotal)} ({initialMcParts.length})
+              </strong>
+            </span>
+            <span>
+              <span class="inline-block h-2 w-2 rounded-full bg-ctp-teal"></span>
+              <strong id="hud-keep-count" class="font-mono text-ctp-teal">{initialKeepParts.length} kept ($0)</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Editable Goal + Tax + Out-the-Door + Actions -->
+        <div class="flex flex-wrap items-center gap-3 border-t border-ctp-surface0 pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+          <div class="rounded-xl border border-ctp-surface0 bg-ctp-mantle/80 px-3 py-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-ctp-subtext0">
+              <label for="hud-budget-target">Goal $</label>
+              <input
+                id="hud-budget-target"
+                type="number"
+                step="25"
+                min="50"
+                max="5000"
+                value={UPGRADE_META.budgetTarget}
+                class="w-16 rounded border border-ctp-surface1 bg-ctp-base px-1.5 py-0.5 text-right font-mono text-xs text-ctp-text focus:border-ctp-blue focus:outline-none"
+              />
+              <span class="text-ctp-surface2">|</span>
+              <label for="hud-tax-rate">Tax</label>
+              <input
+                id="hud-tax-rate"
+                type="number"
+                step="0.05"
+                min="0"
+                max="20"
+                value={initialTaxRatePct}
+                class="w-14 rounded border border-ctp-surface1 bg-ctp-base px-1.5 py-0.5 text-right font-mono text-xs text-ctp-text focus:border-ctp-blue focus:outline-none"
+              />
+              <span>%</span>
+              <span class="text-ctp-overlay1">(<span id="hud-tax-amount" class="font-mono">{fmtMoney(initialTaxAmount)}</span>)</span>
+            </div>
+            <div class="mt-1 flex items-baseline justify-between gap-3">
+              <span class="text-ctp-overlay2">Estimated Out-the-Door</span>
+              <span id="hud-otd-total" class="font-mono text-base font-bold text-ctp-lavender">{fmtMoney(initialOtd)}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="share-build-btn"
+              class="cursor-pointer rounded-xl border border-ctp-blue/45 bg-ctp-blue/15 px-3 py-2 text-xs font-semibold text-ctp-blue transition hover:bg-ctp-blue/25"
+            >
+              Share Plan
+            </button>
+            <button
+              type="button"
+              id="reset-all-btn"
+              class="cursor-pointer rounded-xl border border-ctp-surface1 bg-ctp-mantle px-3 py-2 text-xs font-medium text-ctp-subtext0 transition hover:border-ctp-red/50 hover:text-ctp-red"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Tab Navigation -->
+    <nav
+      role="tablist"
+      aria-label="Upgrade Planner Sections"
+      class="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-ctp-surface0 bg-ctp-mantle/80 p-1.5 sm:grid-cols-4"
+    >
+      <button
+        id="tab-configurator"
+        type="button"
+        role="tab"
+        data-tab-btn="configurator"
+        aria-selected="true"
+        aria-controls="panel-configurator"
+        tabindex="0"
+        class="tab-btn cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm"
+      >
+        1. Configurator
+      </button>
+      <button
+        id="tab-shopping"
+        type="button"
+        role="tab"
+        data-tab-btn="shopping"
+        aria-selected="false"
+        aria-controls="panel-shopping"
+        tabindex="-1"
+        class="tab-btn cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm"
+      >
+        2. Online vs. MC
+      </button>
+      <button
+        id="tab-bazzite"
+        type="button"
+        role="tab"
+        data-tab-btn="bazzite"
+        aria-selected="false"
+        aria-controls="panel-bazzite"
+        tabindex="-1"
+        class="tab-btn cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm"
+      >
+        3. Bazzite &amp; SSDs
+      </button>
+      <button
+        id="tab-checklist"
+        type="button"
+        role="tab"
+        data-tab-btn="checklist"
+        aria-selected="false"
+        aria-controls="panel-checklist"
+        tabindex="-1"
+        class="tab-btn cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm"
+      >
+        4. Migration Guide
+      </button>
+    </nav>
+
+    <!-- TAB PANELS -->
+    <main class="mt-5">
+      <!-- TAB 1: INTERACTIVE CONFIGURATOR -->
+      <div
+        id="panel-configurator"
+        role="tabpanel"
+        aria-labelledby="tab-configurator"
+        data-tab-panel="configurator"
+        class="space-y-4"
+      >
+        <!-- Audited Baseline Hardware Strip -->
+        <details class="card-panel group rounded-2xl p-4 sm:p-5" open>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-ctp-blue">Baseline Hardware Audit</span>
+              <h2 class="text-sm font-bold text-ctp-text sm:text-base">
+                What’s Currently Inside Caleb’s PC (And What Needs Upgrading)
+              </h2>
+            </div>
+            <span class="rounded-lg border border-ctp-surface1 bg-ctp-mantle px-2.5 py-1 text-[11px] text-ctp-subtext0">
+              Toggle Audit
+            </span>
+          </summary>
+
+          <div class="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {
+              CURRENT_HARDWARE_AUDIT.map((item) => (
+                <div class="card-panel-subtle rounded-xl p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] font-bold uppercase text-ctp-overlay2">{item.component}</span>
+                    <span class={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${auditBadgeClass(item.tone)}`}>
+                      {item.status}
+                    </span>
+                  </div>
+                  <div class="mt-1.5 text-xs font-semibold text-ctp-text">{item.detected}</div>
+                  <p class="mt-1 text-[11px] leading-relaxed text-ctp-subtext0">{item.summary}</p>
+                </div>
+              ))
+            }
+          </div>
+          <p class="mt-3 text-[11px] text-ctp-yellow/90">
+            <strong>Physical check still needed:</strong> PSU wattage and CPU cooler model aren’t readable via software — pop the side panel to check the PSU label before buying a 105W CPU or GPU upgrade.
+          </p>
+        </details>
+
+        <div class="rounded-xl border border-ctp-sapphire/30 bg-ctp-sapphire/10 px-4 py-3 text-xs leading-relaxed text-ctp-sapphire">
+          <strong class="font-semibold">Live Deal Mode:</strong> Every price box below is editable and saved locally in
+          your browser. Spot a Ryzen 7 5700X lightning deal for $139 or a 2TB NVMe flash sale for $199? Type it right
+          into the box and watch your totals, tax, and $/TB verdict update instantly.
+        </div>
+
+        {
+          PART_SLOTS.map((slot) => (
+            <article data-slot-card={slot.id} class="card-panel rounded-2xl p-4 sm:p-5">
+              <!-- Slot Header + Inline Price + Channel Controls -->
+              <div class="flex flex-col gap-3 border-b border-ctp-surface0 pb-4 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-start gap-3">
+                  <div class="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-ctp-surface1 bg-ctp-mantle font-mono text-xs font-bold text-ctp-blue">
+                    {slot.icon}
+                  </div>
+                  <div>
+                    <h2 class="text-base font-bold text-ctp-text">{slot.title}</h2>
+                    <p class="text-xs text-ctp-subtext0">{slot.subtitle}</p>
+                  </div>
+                </div>
+
+                <!-- Right Controls: Buy Channel + Editable Price -->
+                <div class="flex flex-wrap items-center gap-3 md:justify-end">
+                  <div
+                    data-channel-group={slot.id}
+                    class="flex items-center gap-1 rounded-xl border border-ctp-surface0 bg-ctp-crust/60 p-1 transition"
+                  >
+                    <button
+                      type="button"
+                      data-channel-btn={slot.id}
+                      data-channel="online"
+                      aria-pressed="false"
+                      class="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium"
+                    >
+                      Online
+                    </button>
+                    <button
+                      type="button"
+                      data-channel-btn={slot.id}
+                      data-channel="microcenter"
+                      aria-pressed="false"
+                      class="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium"
+                    >
+                      MC Austin
+                    </button>
+                  </div>
+
+                  <div class="flex flex-col items-end">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono text-sm text-ctp-overlay2">$</span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="10000"
+                        aria-label={`Live price override for ${slot.title}`}
+                        data-price-input={slot.id}
+                        class="w-24 rounded-xl border border-ctp-surface1 bg-ctp-crust px-2.5 py-1.5 text-right font-mono text-sm font-bold text-ctp-text focus:border-ctp-blue focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        data-price-reset={slot.id}
+                        class="hidden cursor-pointer rounded-lg border border-ctp-peach/40 bg-ctp-peach/10 px-2 py-1 text-[11px] font-medium text-ctp-peach hover:bg-ctp-peach/20"
+                        title="Restore Nov 2026 baseline price"
+                      >
+                        ↺
+                      </button>
+                    </div>
+                    <span data-price-tag={slot.id} class="mt-0.5 text-[11px] text-ctp-overlay2">
+                      Nov 2026 baseline
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option Selector Pills -->
+              <div class={`mt-4 grid gap-2 sm:grid-cols-2 ${slot.options.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+                {slot.options.map((opt) => (
+                  <button
+                    type="button"
+                    data-option-btn
+                    data-slot={slot.id}
+                    data-option-id={opt.id}
+                    aria-pressed="false"
+                    class="cursor-pointer rounded-xl border border-ctp-surface0 bg-ctp-mantle/70 px-3 py-2.5 text-left transition hover:border-ctp-surface2"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-ctp-text">{opt.shortName}</span>
+                      {opt.badge && (
+                        <span class="shrink-0 rounded-md bg-ctp-surface0 px-1.5 py-0.5 text-[10px] font-semibold text-ctp-lavender">
+                          {opt.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div class="mt-1 flex items-center justify-between text-xs">
+                      <span data-pill-price class="font-mono font-bold text-ctp-green">
+                        {opt.price === 0 && opt.defaultChannel === 'keep' ? '$0.00 (Keep)' : fmtMoney(opt.price)}
+                      </span>
+                      <span class="text-[11px] text-ctp-overlay1">
+                        {opt.defaultChannel === 'microcenter'
+                          ? 'MC Austin'
+                          : opt.defaultChannel === 'keep'
+                            ? 'Keep ($0)'
+                            : 'Online'}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <!-- Selected Option Details -->
+              <div data-slot-details={slot.id} class="card-panel-subtle mt-4 rounded-xl p-4" />
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- TAB 2: ONLINE VS MICRO CENTER AUSTIN SHOPPING SPLIT -->
+      <div
+        id="panel-shopping"
+        role="tabpanel"
+        aria-labelledby="tab-shopping"
+        data-tab-panel="shopping"
+        class="hidden space-y-5"
+      >
+        <!-- Summary & Store Hub Banner -->
+        <div class="card-panel rounded-2xl p-5">
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-blue">Hybrid Shopping Planner</div>
+              <h2 class="mt-1 text-xl font-bold text-ctp-text">Online Deals + Optional {MICRO_CENTER_AUSTIN.name}</h2>
+              <p class="mt-1 text-sm text-ctp-subtext1">{MICRO_CENTER_AUSTIN.address}</p>
+              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ctp-subtext0">
+                <span>🕒 {MICRO_CENTER_AUSTIN.hoursMonSat}</span>
+                <span>🕒 {MICRO_CENTER_AUSTIN.hoursSun}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <a
+                href={MICRO_CENTER_AUSTIN.bundlesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-xl border border-ctp-blue/50 bg-ctp-blue/15 px-3.5 py-2 text-xs font-semibold text-ctp-blue transition hover:bg-ctp-blue/25"
+              >
+                Live AMD Bundles ↗
+              </a>
+              <a
+                href={MICRO_CENTER_AUSTIN.storeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-xl border border-ctp-mauve/50 bg-ctp-mauve/15 px-3.5 py-2 text-xs font-semibold text-ctp-mauve transition hover:bg-ctp-mauve/25"
+              >
+                Austin Store Page ↗
+              </a>
+              <a
+                href={MICRO_CENTER_AUSTIN.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-xl border border-ctp-surface2 bg-ctp-surface0 px-3.5 py-2 text-xs font-semibold text-ctp-text transition hover:bg-ctp-surface1"
+              >
+                Google Maps ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ctp-surface0 pt-3 text-xs">
+            <span class="text-ctp-subtext0">Check off upgrades as you order online or reserve for Austin pickup:</span>
+            <span id="shopping-cart-summary" class="font-mono font-semibold text-ctp-green">
+              0 of {initialOnlineParts.length + initialMcParts.length} active upgrades checked off
+            </span>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-ctp-surface0 pt-3">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-ctp-overlay2">Keeping Existing ($0):</span>
+            <div id="shopping-keep-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Split Lists -->
+        <div class="grid gap-5 lg:grid-cols-2">
+          <!-- Online List -->
+          <section class="card-panel rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ctp-surface0 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-ctp-mauve">Order Online (Amazon / Newegg)</h3>
+                <p id="shopping-online-subtotal" class="font-mono text-xs text-ctp-subtext0">
+                  {fmtMoney(initialOnlineTotal)}
+                </p>
+              </div>
+              <span class="rounded-full border border-ctp-mauve/40 bg-ctp-mauve/10 px-2.5 py-0.5 text-[11px] font-semibold text-ctp-mauve">
+                Shipped to Door
+              </span>
+            </div>
+            <div id="shopping-online-list" class="mt-4 space-y-2.5"></div>
+          </section>
+
+          <!-- Micro Center List -->
+          <section class="card-panel rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ctp-surface0 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-ctp-blue">In-Store: Micro Center Austin</h3>
+                <p id="shopping-mc-subtotal" class="font-mono text-xs text-ctp-subtext0">{fmtMoney(initialMcTotal)}</p>
+              </div>
+              <span class="rounded-full border border-ctp-blue/40 bg-ctp-blue/10 px-2.5 py-0.5 text-[11px] font-semibold text-ctp-blue">
+                Reserve 18-Min Pickup
+              </span>
+            </div>
+            <div id="shopping-mc-list" class="mt-4 space-y-2.5"></div>
+          </section>
+        </div>
+
+        <!-- Austin Trip Synergy Guide -->
+        <section class="card-panel rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ctp-surface0 pb-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-teal">Austin Trip Synergy</div>
+              <h3 class="mt-0.5 text-base font-bold text-ctp-text">
+                Best Micro Center Austin Pickups If You Make the Drive Anyway
+              </h3>
+            </div>
+            <span class="rounded-full border border-ctp-teal/40 bg-ctp-teal/10 px-2.5 py-0.5 text-[11px] font-semibold text-ctp-teal">
+              Verified Live Nov 27, 2026
+            </span>
+          </div>
+
+          <div class="mt-4 grid gap-3 md:grid-cols-2">
+            {
+              AUSTIN_SYNERGY_STOPS.map((stop) => (
+                <div id={stop.id} class="card-panel-subtle flex flex-col justify-between rounded-xl p-4">
+                  <div>
+                    <span class="rounded-md border border-ctp-blue/35 bg-ctp-blue/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-ctp-blue">
+                      {stop.aisle}
+                    </span>
+                    <h4 class="mt-2 text-sm font-bold text-ctp-text">{stop.title}</h4>
+                    <div class="mt-1 text-[11px] text-ctp-green">{stop.highlightPick}</div>
+                    <ul class="mt-2.5 space-y-1.5">
+                      {stop.notes.map((note) => (
+                        <li class="flex items-start gap-2 text-xs leading-relaxed text-ctp-subtext1">
+                          <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ctp-teal" />
+                          <span>{note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="mt-3 rounded-lg border border-ctp-yellow/30 bg-ctp-yellow/10 px-2.5 py-1.5 text-[11px] text-ctp-yellow/95">
+                    <strong>Tip / Skip:</strong> {stop.skipNote}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- Late-2026 Market Reality Cards -->
+        <section class="card-panel rounded-2xl p-5">
+          <h3 class="text-base font-bold text-ctp-text">Black Friday 2026 Upgrade Strategy</h3>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div class="card-panel-subtle rounded-xl p-3.5 text-xs leading-relaxed text-ctp-subtext1">
+              <div class="font-semibold text-ctp-green">1. Keep the RX 6700 XT 12GB (Unless True Deal)</div>
+              <p class="mt-1">
+                RDNA 4 cards like the RX 9070 XT are selling way over MSRP (~$850–$950). Keep the 12GB RX 6700 XT
+                unless you catch an <strong>RX 9070 / 9070 XT near $550–$650 MSRP</strong> or steep clearance on an
+                <strong>RX 7800 XT / 7900 XT</strong> (and verify a 650W–750W+ PSU first).
+              </p>
+            </div>
+            <div class="card-panel-subtle rounded-xl p-3.5 text-xs leading-relaxed text-ctp-subtext1">
+              <div class="font-semibold text-ctp-peach">2. Don’t Overpay for DDR4 During "RAMpocalypse"</div>
+              <p class="mt-1">
+                Standalone 32GB (2×16GB) DDR4 kits spiked to $200–$250+ in Nov 2026. Keep Caleb’s 16GB (Bazzite runs
+                very lean!), only add 2×8GB if you verify a sub-$60 deal, or put that budget toward MC’s $399.99 AM5 mATX bundle.
+              </p>
+            </div>
+            <div class="card-panel-subtle rounded-xl p-3.5 text-xs leading-relaxed text-ctp-subtext1">
+              <div class="font-semibold text-ctp-blue">3. Respect the B450M DS3H V2 VRMs</div>
+              <p class="mt-1">
+                A 65W <strong>Ryzen 7 5700X ($153)</strong> is a glove-like match for this budget mATX board. Only jump
+                to a 105W 5800XT or sub-$280 5700X3D if case airflow is solid — and always flash BIOS <strong>F67/F68+</strong> first!
+              </p>
+            </div>
+            <div class="card-panel-subtle rounded-xl p-3.5 text-xs leading-relaxed text-ctp-subtext1">
+              <div class="font-semibold text-ctp-sky">4. One M.2 Slot Means Smart NVMe Planning</div>
+              <p class="mt-1">
+                Because the B450M only has 1× M.2 slot, a clean Bazzite wipe replaces the cramped 512GB Toshiba. Dropping
+                the old Toshiba into a <strong>~$17 USB-C NVMe enclosure</strong> gives you zero-stress file recovery afterward.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: BAZZITE COMPATIBILITY & 1TB VS 2TB STORAGE MATH -->
+      <div
+        id="panel-bazzite"
+        role="tabpanel"
+        aria-labelledby="tab-bazzite"
+        data-tab-panel="bazzite"
+        class="hidden space-y-5"
+      >
+        <!-- Live 1TB vs 2TB Calculator -->
+        <section class="card-panel rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-ctp-text">Live 1TB vs. 2TB NVMe Analyzer (Single M.2 Slot)</h2>
+              <p class="text-xs text-ctp-subtext0">
+                Updates live when you select or override SSD prices in Tab 1. Clean Bazzite wipe replaces the 512GB Toshiba.
+              </p>
+            </div>
+            <div class="rounded-xl border border-ctp-surface1 bg-ctp-mantle px-3 py-1.5 text-xs">
+              <span id="ssd-delta-label">{online1.shortName} → {online2.shortName}:</span>{' '}
+              <strong id="ssd-delta-amount" class="font-mono text-ctp-peach">+{fmtMoney(initialSsdDelta)}</strong>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-3 md:grid-cols-3">
+            <!-- 1TB Online Card -->
+            <div class="card-panel-subtle rounded-xl border-ctp-green/35 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-green">Best Budget 1TB (Online)</div>
+              <div class="mt-1 text-sm font-bold text-ctp-text">WD SN580 / 1TB TLC Deal</div>
+              <div id="ssd-1tb-online-price" class="mt-2 font-mono text-2xl font-bold text-ctp-green">{fmtMoney(online1.price)}</div>
+              <div id="ssd-1tb-online-pertb" class="font-mono text-xs text-ctp-green/90">{fmtMoney(online1.price)} / TB · Online TLC</div>
+              <p class="mt-2 text-xs text-ctp-subtext0">
+                Doubles current storage (~931 GiB usable → ~900 GiB free after Bazzite). 4× SATA III ports stay open!
+              </p>
+              <button
+                type="button"
+                data-quick-ssd={DEFAULT_SSD_REFS.online1Tb}
+                data-quick-ssd-label="1TB Online"
+                class="mt-3 w-full cursor-pointer rounded-lg border border-ctp-surface2 bg-ctp-surface0 px-3 py-1.5 text-xs font-semibold text-ctp-text"
+              >
+                Select 1TB Online
+              </button>
+            </div>
+
+            <!-- 1TB MC Austin Card -->
+            <div class="card-panel-subtle rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-blue">Same-Day Austin (SKU 529776)</div>
+              <div class="mt-1 text-sm font-bold text-ctp-text">Inland TN320 1TB TLC</div>
+              <div id="ssd-1tb-mc-price" class="mt-2 font-mono text-2xl font-bold text-ctp-blue">{fmtMoney(mc1.price)}</div>
+              <div class="font-mono text-xs text-ctp-subtext0">25+ in stock · Gen 3 TLC</div>
+              <p class="mt-2 text-xs text-ctp-subtext0">
+                Matches B450M’s PCIe 3.0 x4 slot natively with zero shipping wait if already heading to Austin.
+              </p>
+              <button
+                type="button"
+                data-quick-ssd={DEFAULT_SSD_REFS.mc1Tb}
+                data-quick-ssd-label="Inland 1TB (MC)"
+                class="mt-3 w-full cursor-pointer rounded-lg border border-ctp-surface2 bg-ctp-surface0 px-3 py-1.5 text-xs font-semibold text-ctp-text"
+              >
+                Select Inland 1TB (MC)
+              </button>
+            </div>
+
+            <!-- 2TB Online Card -->
+            <div class="card-panel-subtle rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-mauve">Best 2TB Online Value</div>
+              <div class="mt-1 text-sm font-bold text-ctp-text">TeamGroup MP44L 2TB Gen 4</div>
+              <div id="ssd-2tb-price" class="mt-2 font-mono text-2xl font-bold text-ctp-mauve">{fmtMoney(online2.price)}</div>
+              <div id="ssd-2tb-pertb" class="font-mono text-xs text-ctp-subtext0">
+                {fmtMoney(online2.price / 2)} / TB (no /TB savings)
+              </div>
+              <p class="mt-2 text-xs text-ctp-subtext0">
+                One-and-done 1.86 TiB for your single M.2 slot — carries straight over to AM5 later.
+              </p>
+              <button
+                type="button"
+                data-quick-ssd={DEFAULT_SSD_REFS.online2Tb}
+                data-quick-ssd-label="MP44L 2TB"
+                class="mt-3 w-full cursor-pointer rounded-lg border border-ctp-surface2 bg-ctp-surface0 px-3 py-1.5 text-xs font-semibold text-ctp-text"
+              >
+                Select MP44L 2TB
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="ssd-verdict-box"
+            class={`mt-4 rounded-xl border p-4 text-sm ${
+              initialSsdDelta <= 95
+                ? 'border-ctp-green/40 bg-ctp-green/10 text-ctp-green'
+                : initialPerTb2 <= initialPerTb1
+                  ? 'border-ctp-yellow/40 bg-ctp-yellow/10 text-ctp-yellow'
+                  : 'border-ctp-blue/40 bg-ctp-blue/10 text-ctp-blue'
+            }`}
+          >
+            <strong class="font-semibold">
+              {initialPerTb2 <= initialPerTb1
+                ? `Verdict: Toss-Up (+${fmtMoney(initialSsdDelta)})`
+                : `Verdict: Stick with 1TB Right Now! (+${fmtMoney(initialSsdDelta)} jump)`}
+            </strong>{' '}
+            At {fmtMoney(initialPerTb2)}/TB vs {fmtMoney(initialPerTb1)}/TB, {online2.shortName} costs more per TB than{' '}
+            {online1.shortName}. Grab 1TB now for a clean Bazzite wipe and keep 4× SATA III ports open until storage
+            prices cool off.
+          </div>
+
+          <!-- Before vs After Capacity Bar -->
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-ctp-surface0 bg-ctp-mantle/80 p-3.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-ctp-text">Current: 512GB Toshiba (Windows 10)</span>
+                <span class="font-mono text-ctp-red">~95 GiB free (Cramped!)</span>
+              </div>
+              <div class="mt-2 flex h-2.5 w-full overflow-hidden rounded-full bg-ctp-surface0">
+                <div class="bg-ctp-red" style="width: 80%"></div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-ctp-surface0 bg-ctp-mantle/80 p-3.5">
+              <div class="flex items-center justify-between text-xs">
+                <span id="ssd-after-label" class="font-semibold text-ctp-text">After Clean Wipe: 1TB NVMe (Bazzite)</span>
+                <span id="ssd-after-free" class="font-mono text-ctp-green">~900 GiB free for Steam!</span>
+              </div>
+              <div class="mt-2 flex h-2.5 w-full overflow-hidden rounded-full bg-ctp-surface0">
+                <div id="ssd-after-bar" class="bg-ctp-blue transition-all duration-300" style="width: 3.5%" title="Bazzite OS (~30 GiB)"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bazzite Hardware Compatibility Matrix -->
+        <section class="card-panel rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-ctp-text">Bazzite Linux Hardware Compatibility Matrix</h2>
+              <p class="mt-1 text-xs text-ctp-subtext0">
+                Verdict: <strong class="text-ctp-green">Yes — almost ideal match for Bazzite.</strong> All-AMD + UEFI/GPT
+                gives the smoothest SteamOS-like desktop Linux experience possible.
+              </p>
+            </div>
+            <span class="rounded-full border border-ctp-blue/40 bg-ctp-blue/10 px-3 py-1 text-xs font-semibold text-ctp-blue">
+              Recommended ISO: Bazzite Desktop · KDE Plasma · AMD GPU
+            </span>
+          </div>
+
+          <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {
+              BAZZITE_COMPAT_MATRIX.map((item) => (
+                <div class="card-panel-subtle flex flex-col justify-between rounded-xl p-4">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="text-sm font-bold text-ctp-text">{item.hardware}</h3>
+                        <div class="text-[11px] text-ctp-overlay2">{item.category}</div>
+                      </div>
+                      <span class={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${compatBadgeClass(item.tone)}`}>
+                        {item.verdict}
+                      </span>
+                    </div>
+                    <p class="mt-2.5 text-xs leading-relaxed text-ctp-subtext1">{item.details}</p>
+                  </div>
+                  <div class="mt-3 rounded-lg border border-ctp-surface1 bg-ctp-crust/60 px-2.5 py-2 text-[11px] text-ctp-subtext0">
+                    <strong class="text-ctp-lavender">Setup tip:</strong> {item.setupTip}
+                    {item.command && (
+                      <code class="mt-1.5 block rounded border border-ctp-surface1 bg-ctp-base px-2 py-1 font-mono text-[11px] text-ctp-teal">
+                        {item.command}
+                      </code>
+                    )}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- Anti-Cheat Blocker Warning -->
+          <div class="mt-4 rounded-xl border border-ctp-yellow/40 bg-ctp-yellow/10 p-4 text-xs leading-relaxed text-ctp-text">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-sm font-bold text-ctp-yellow">
+                The Only Real Pre-Wipe Blocker: Kernel-Level Anti-Cheat Games
+              </strong>
+              <div class="flex gap-2">
+                <a
+                  href="https://www.protondb.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-lg border border-ctp-blue/40 bg-ctp-blue/15 px-2.5 py-1 text-[11px] font-semibold text-ctp-blue hover:bg-ctp-blue/25"
+                >
+                  ProtonDB ↗
+                </a>
+                <a
+                  href="https://areweanticheatyet.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-lg border border-ctp-mauve/40 bg-ctp-mauve/15 px-2.5 py-1 text-[11px] font-semibold text-ctp-mauve hover:bg-ctp-mauve/25"
+                >
+                  AreWeAntiCheatYet ↗
+                </a>
+              </div>
+            </div>
+            <p class="mt-1.5 text-ctp-subtext1">
+              Hardware isn’t holding Caleb back — anti-cheat is the only thing to check before doing a clean wipe. Titles
+              like <strong>Valorant</strong>, <strong>League of Legends</strong>, <strong>Fortnite</strong>,
+              <strong>Call of Duty</strong>, <strong>Destiny 2</strong>, <strong>Rainbow Six Siege</strong>, and newer
+              <strong>EA / Battlefield</strong> releases block Linux. If none of those are must-plays, a clean wipe
+              straight to Bazzite KDE Plasma is clean and effortless.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: UPGRADE & BAZZITE MIGRATION CHECKLIST -->
+      <div
+        id="panel-checklist"
+        role="tabpanel"
+        aria-labelledby="tab-checklist"
+        data-tab-panel="checklist"
+        class="hidden space-y-4"
+      >
+        <section class="card-panel rounded-2xl p-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-ctp-text">BIOS Update, Hardware Swap &amp; Bazzite Clean-Install Guide</h2>
+              <p class="text-xs text-ctp-subtext0">
+                Saved automatically in your browser. Follow in exact order — <strong class="text-ctp-red">Phase 2 (BIOS F1 → F68) MUST happen before removing the Ryzen 5 2600!</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              id="reset-checklist-btn"
+              class="shrink-0 cursor-pointer rounded-xl border border-ctp-surface1 bg-ctp-mantle px-3 py-1.5 text-xs font-medium text-ctp-subtext0 hover:border-ctp-red/50 hover:text-ctp-red"
+            >
+              Reset Checklist
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-ctp-subtext1">Migration Progress</span>
+              <span id="checklist-progress-text" class="font-mono font-semibold text-ctp-green">
+                0 / {totalChecklistSteps} steps complete (0%)
+              </span>
+            </div>
+            <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-ctp-surface0">
+              <div
+                id="checklist-progress-bar"
+                class="h-full rounded-full bg-gradient-to-r from-ctp-blue via-ctp-mauve to-ctp-green transition-all duration-300"
+                style="width: 0%"
+              >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {
+          CHECKLIST_PHASES.map((phase) => (
+            <section class="card-panel rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ctp-surface0 pb-3">
+                <h3 class="text-base font-bold text-ctp-lavender">{phase.title}</h3>
+                <span class="rounded-full border border-ctp-surface1 bg-ctp-mantle px-2.5 py-0.5 text-[11px] text-ctp-subtext0">
+                  {phase.timing}
+                </span>
+              </div>
+
+              <div class="mt-3 space-y-2.5">
+                {phase.items.map((item) => (
+                  <label
+                    data-checklist-row
+                    class="flex cursor-pointer items-start gap-3 rounded-xl border border-ctp-surface0 bg-ctp-mantle/70 p-3.5 transition hover:border-ctp-surface2"
+                  >
+                    <input
+                      type="checkbox"
+                      data-checklist-item={item.id}
+                      class="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-ctp-surface2 bg-ctp-base accent-ctp-green"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-medium text-ctp-text">{item.text}</div>
+                      {item.command && (
+                        <code class="mt-1.5 inline-block rounded border border-ctp-surface1 bg-ctp-crust px-2 py-0.5 font-mono text-xs text-ctp-teal">
+                          {item.command}
+                        </code>
+                      )}
+                      {item.tip && <p class="mt-1 text-xs text-ctp-subtext0">{item.tip}</p>}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 border-t border-ctp-surface0 pt-5 text-center text-xs text-ctp-overlay1">
+      <p>
+        Built with Astro + Tailwind CSS · Catppuccin Mocha theme · Static GitHub Pages ready (zero trackers, all edits
+        stay local in your browser).
+      </p>
+      <p class="mt-1">
+        Baseline pricing verified {UPGRADE_META.lastVerified} · Always verify live Black Friday stock &amp; Gigabyte
+        B450M DS3H V2 rev 1.x BIOS before starting.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    import { initPlanner } from '../scripts/planner';
+    initPlanner();
+  </script>
+</Layout>
