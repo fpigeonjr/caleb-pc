@@ -64,6 +64,7 @@ const online2 = ssdSlot.options.find((o) => o.id === DEFAULT_SSD_REFS.online2Tb)
 const initialSsdDelta = online2.price - online1.price;
 const initialPerTb1 = online1.price;
 const initialPerTb2 = online2.price / 2;
+const initialPctSavedPerTb = initialPerTb1 > 0 ? Math.round(((initialPerTb1 - initialPerTb2) / initialPerTb1) * 100) : 0;
 
 const auditBadgeClass = (tone: 'red' | 'yellow' | 'green' | 'blue'): string => {
   if (tone === 'red') return 'border-ctp-red/45 bg-ctp-red/15 text-ctp-red';
@@ -342,7 +343,7 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
             </span>
           </summary>
 
-          <div class="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {
               CURRENT_HARDWARE_AUDIT.map((item) => (
                 <div class="card-panel-subtle rounded-xl p-3">
@@ -359,7 +360,7 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
             }
           </div>
           <p class="mt-3 text-[11px] text-ctp-yellow/90">
-            <strong>Physical check still needed:</strong> PSU wattage and CPU cooler model aren’t readable via software — pop the side panel to check the PSU label before buying a 105W CPU or GPU upgrade.
+            <strong>PSU confirmed (EVGA 750 GQ 750W Gold)</strong> — zero PSU upgrade needed. <strong>Only physical check left:</strong> verify case CPU cooler height clearance (~155–160mm for the free Rosewill 120mm tower cooler, or ≥149mm for Assassin X 120 SE).
           </p>
         </details>
 
@@ -626,7 +627,7 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
               <p class="mt-1">
                 RDNA 4 cards like the RX 9070 XT are selling way over MSRP (~$850–$950). Keep the 12GB RX 6700 XT
                 unless you catch an <strong>RX 9070 / 9070 XT near $550–$650 MSRP</strong> or steep clearance on an
-                <strong>RX 7800 XT / 7900 XT</strong> (and verify a 650W–750W+ PSU first).
+                <strong>RX 7800 XT / 7900 XT</strong> (Caleb’s confirmed EVGA 750 GQ 750W Gold already has the headroom).
               </p>
             </div>
             <div class="card-panel-subtle rounded-xl p-3.5 text-xs leading-relaxed text-ctp-subtext1">
@@ -639,7 +640,7 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
             <div class="card-panel-subtle rounded-xl p-3.5 text-xs leading-relaxed text-ctp-subtext1">
               <div class="font-semibold text-ctp-blue">3. Respect the B450M DS3H V2 VRMs</div>
               <p class="mt-1">
-                A 65W <strong>Ryzen 7 5700X ($153)</strong> is a glove-like match for this budget mATX board. Only jump
+                A 65W <strong>Ryzen 7 5700X ($159 w/ free cooler on Newegg)</strong> is a glove-like match for this budget mATX board. Only jump
                 to a 105W 5800XT or sub-$280 5700X3D if case airflow is solid — and always flash BIOS <strong>F67/F68+</strong> first!
               </p>
             </div>
@@ -680,20 +681,20 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
           <div class="mt-4 grid gap-3 md:grid-cols-3">
             <!-- 1TB Online Card -->
             <div class="card-panel-subtle rounded-xl border-ctp-green/35 p-4">
-              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-green">Best Budget 1TB (Online)</div>
-              <div class="mt-1 text-sm font-bold text-ctp-text">WD SN580 / 1TB TLC Deal</div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-ctp-green">Best Live 1TB (Amazon)</div>
+              <div class="mt-1 text-sm font-bold text-ctp-text">KLEVV CRAS C910 1TB TLC</div>
               <div id="ssd-1tb-online-price" class="mt-2 font-mono text-2xl font-bold text-ctp-green">{fmtMoney(online1.price)}</div>
-              <div id="ssd-1tb-online-pertb" class="font-mono text-xs text-ctp-green/90">{fmtMoney(online1.price)} / TB · Online TLC</div>
+              <div id="ssd-1tb-online-pertb" class="font-mono text-xs text-ctp-green/90">{fmtMoney(online1.price)} / TB · Gen 4 TLC</div>
               <p class="mt-2 text-xs text-ctp-subtext0">
-                Doubles current storage (~931 GiB usable → ~900 GiB free after Bazzite). 4× SATA III ports stay open!
+                Doubles current storage (~931 GiB usable → ~900 GiB free after Bazzite). Matches MC Austin’s $149.99 with Prime delivery!
               </p>
               <button
                 type="button"
                 data-quick-ssd={DEFAULT_SSD_REFS.online1Tb}
-                data-quick-ssd-label="1TB Online"
+                data-quick-ssd-label="KLEVV 1TB"
                 class="mt-3 w-full cursor-pointer rounded-lg border border-ctp-surface2 bg-ctp-surface0 px-3 py-1.5 text-xs font-semibold text-ctp-text"
               >
-                Select 1TB Online
+                Select KLEVV 1TB
               </button>
             </div>
 
@@ -722,7 +723,7 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
               <div class="mt-1 text-sm font-bold text-ctp-text">TeamGroup MP44L 2TB Gen 4</div>
               <div id="ssd-2tb-price" class="mt-2 font-mono text-2xl font-bold text-ctp-mauve">{fmtMoney(online2.price)}</div>
               <div id="ssd-2tb-pertb" class="font-mono text-xs text-ctp-subtext0">
-                {fmtMoney(online2.price / 2)} / TB (no /TB savings)
+                {fmtMoney(online2.price / 2)} / TB ({initialPctSavedPerTb > 0 ? `${initialPctSavedPerTb}% cheaper/TB` : 'no /TB savings'})
               </div>
               <p class="mt-2 text-xs text-ctp-subtext0">
                 One-and-done 1.86 TiB for your single M.2 slot — carries straight over to AM5 later.
@@ -748,14 +749,34 @@ const compatBadgeClass = (tone: 'green' | 'teal' | 'yellow'): string => {
                   : 'border-ctp-blue/40 bg-ctp-blue/10 text-ctp-blue'
             }`}
           >
-            <strong class="font-semibold">
-              {initialPerTb2 <= initialPerTb1
-                ? `Verdict: Toss-Up (+${fmtMoney(initialSsdDelta)})`
-                : `Verdict: Stick with 1TB Right Now! (+${fmtMoney(initialSsdDelta)} jump)`}
-            </strong>{' '}
-            At {fmtMoney(initialPerTb2)}/TB vs {fmtMoney(initialPerTb1)}/TB, {online2.shortName} costs more per TB than{' '}
-            {online1.shortName}. Grab 1TB now for a clean Bazzite wipe and keep 4× SATA III ports open until storage
-            prices cool off.
+            {initialSsdDelta <= 95 ? (
+              <>
+                <strong class="font-semibold">
+                  Verdict: Grab 2TB! (+{fmtMoney(initialSsdDelta)} jump)
+                </strong>{' '}
+                Since the B450M DS3H V2 only has ONE M.2 slot, stepping up from {online1.shortName} to {online2.shortName}{' '}
+                {initialPctSavedPerTb > 0 ? `cuts $/TB by ${initialPctSavedPerTb}% and ` : ''}avoids ever having to swap
+                your primary Bazzite drive later.
+              </>
+            ) : initialPerTb2 <= initialPerTb1 ? (
+              <>
+                <strong class="font-semibold">
+                  Verdict: Toss-Up (+{fmtMoney(initialSsdDelta)}) — 2TB Wins on $/TB ({fmtMoney(initialPerTb2)}/TB vs{' '}
+                  {fmtMoney(initialPerTb1)}/TB).
+                </strong>{' '}
+                1TB already doubles Caleb’s 512GB drive on a tighter budget, while 2TB avoids ever swapping the board’s
+                single M.2 slot later.
+              </>
+            ) : (
+              <>
+                <strong class="font-semibold">
+                  Verdict: Stick with 1TB Right Now! (+{fmtMoney(initialSsdDelta)} jump)
+                </strong>{' '}
+                At {fmtMoney(initialPerTb2)}/TB vs {fmtMoney(initialPerTb1)}/TB, {online2.shortName} costs more per TB
+                than {online1.shortName}. Grab 1TB now for a clean Bazzite wipe and keep 4× SATA III ports open until
+                storage prices cool off.
+              </>
+            )}
           </div>
 
           <!-- Before vs After Capacity Bar -->

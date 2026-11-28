@@ -26,7 +26,7 @@ interface PlannerState {
   activeTab: TabId;
 }
 
-const STORAGE_KEY = 'caleb-pc-planner-v2';
+const STORAGE_KEY = 'caleb-pc-planner-v3';
 
 const defaultSelections = (): Record<SlotId, string> => {
   const result = {} as Record<SlotId, string>;
