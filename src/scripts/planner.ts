@@ -26,7 +26,7 @@ interface PlannerState {
   activeTab: TabId;
 }
 
-const STORAGE_KEY = 'caleb-pc-planner-v3';
+const STORAGE_KEY = 'caleb-pc-planner-v4';
 
 const defaultSelections = (): Record<SlotId, string> => {
   const result = {} as Record<SlotId, string>;
@@ -44,7 +44,13 @@ const defaultState = (): PlannerState => ({
   channelOverrides: {},
   budgetTarget: UPGRADE_META.budgetTarget,
   taxRate: defaultTaxPercent(),
-  cartChecked: {},
+  cartChecked: {
+    cpu: true,
+    cooler: true,
+    ssd: true,
+    monitor: true,
+    extras: true,
+  },
   checklistChecked: {},
   activeTab: 'configurator',
 });

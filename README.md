@@ -14,14 +14,21 @@ Interactive Astro + Tailwind CSS static upgrade dashboard (Catppuccin Mocha them
 - **Peripherals & Network:** Keychron Q1 (`3434:0100`), Razer Basilisk V2, Corsair VOID PRO Wireless, Realtek RTL8168 GbE, Realtek ALC887 audio
 - **OS Migration Plan:** Clean wipe from EoS Windows 10 Pro → **Bazzite Linux (Desktop KDE Plasma · AMD GPU)**
 
-## Upgrade Tier Presets (Black Friday Nov 27, 2026)
-*(Preset dollar totals in the UI are computed dynamically from [`src/data/upgradeData.ts`](./src/data/upgradeData.ts).)*
+## Final Secured Upgrade Build — **$446.96 pre-tax (~$483.83 w/ TX tax)** ✓
+*(All parts secured Nov 27–28, 2026! Preset dollar totals in the UI are computed dynamically from [`src/data/upgradeData.ts`](./src/data/upgradeData.ts).)*
 
-1. **Bazzite Ready (~$309 pre-tax):** Ryzen 7 5700X w/ `BFF23` ($159.00 on Newegg + FREE Rosewill 120mm 5-heatpipe digital cooler) + KLEVV CRAS C910 1TB 3D TLC NVMe ($149.99 on Amazon) · Keep 16GB DDR4 & BenQ 4K/60
-2. **AM4 Clean-Wipe (~$334 pre-tax):** Adds UGREEN 10Gbps USB-C NVMe Enclosure ($16.14) + Silicon Power 32GB USB 3.2 ($8.97) on Amazon so the old 512GB Toshiba stays untouched as an external backup drive
-3. **Online + 1440p/240Hz (~$470 pre-tax, Default · 100% Online, Zero Drive):** Adds AOC Q27G41ZE 27" 1440p 240Hz/260Hz IPS ($135.99 on Amazon) — beats driving 1.5 hrs to Micro Center Austin on both price and refresh rate
-4. **Online + ASUS 180Hz (~$503 pre-tax · 100% Online):** Steps up the monitor to ASUS TUF Gaming VG27AQ3A 27" 1440p 180Hz Fast IPS ($168.99 on Amazon, DisplayPort cable explicitly included + built-in speakers)
-5. **AM5 mATX Jump (~$568 pre-tax):** Micro Center Austin Bundle `5007384` (Ryzen 5 7500X3D pre-installed + ASRock B850M-C mATX + 16GB DDR5-6000 for $399.99) + Assassin X 120 SE ($17.90) + Inland TN320 1TB ($149.99)
+- **CPU + Cooler (Ordered — Newegg, arriving Dec 4):** AMD Ryzen 7 5700X w/ `BFF23` (`$159.00`) + **FREE** Rosewill RWGCM2-51D 120mm 5-heatpipe digital air cooler (`$0.00`, `158mm` tall, paste included) — **`$172.12` OTD**
+- **Primary SSD (Picked up — Micro Center Austin):** Inland TN320 1TB PCIe 3.0 x4 3D TLC NVMe (`SKU 529776`) — **`$149.99`**
+- **Gaming Monitor (Picked up — Micro Center Austin):** Acer Nitro MGB270U P2biipx 27" 1440p 144Hz IPS (`SKU 111120`) — **`$109.99`** *(pair with BenQ 32" 4K/60Hz as 2nd display)*
+- **Migration Extras (Picked up — Micro Center Austin):** Inland USB-C Tool-Free NVMe Enclosure (`SKU 364190`, `$19.99`) + Micro Center 32GB USB 3.1 (`SKU 482091`, `$7.99`) — **`$27.98`**
+- **Kept Existing ($0):** RX 6700 XT 12GB · B450M DS3H V2 *(flash BIOS F1 → F68+ before CPU swap!)* · 16GB DDR4-3200 · EVGA 750 GQ (750W 80+ Gold) · BenQ EW3270U 32" 4K
+
+### Comparison Presets Included in UI
+1. **✓ Secured Build (~$447 pre-tax, Default):** Final Newegg + Micro Center Austin build listed above
+2. **No-Monitor Min (~$309 pre-tax):** 5700X + Free Cooler + Inland 1TB · Keep BenQ 4K/60
+3. **All-Online 240Hz (~$470 pre-tax):** Newegg + Amazon reference w/ KLEVV C910 1TB + AOC 240Hz IPS
+4. **All-Online ASUS (~$503 pre-tax):** Newegg + Amazon reference w/ ASUS TUF VG27AQ3A 180Hz IPS
+5. **AM5 mATX Ref (~$568 pre-tax):** Micro Center Austin Bundle `5007384` (Ryzen 5 7500X3D + ASRock B850M-C + 16GB DDR5) + Assassin X 120 SE + Inland TN320 1TB
 
 *(Ryzen 7 5700X3D is also included in the CPU slot as a deal-hunt tracker — late-2026 street prices sit around $300–$340+, so only grab it under ~$280; above $300 the AM5 bundle wins.)*
 

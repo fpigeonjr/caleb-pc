@@ -93,8 +93,8 @@ export const DEFAULT_SSD_REFS = {
 export const UPGRADE_META = {
   budgetTarget: 500,
   defaultTaxRate: 0.0825, // TX 8.25% sales tax
-  lastVerified: '2026-11-27',
-  marketContext: 'Black Friday 2026 — Live-Verified 100% Online (Newegg + Amazon) · Zero Drive',
+  lastVerified: '2026-11-28',
+  marketContext: 'All Parts Secured (Nov 27–28, 2026) — Newegg CPU/Cooler + Micro Center Austin Pickup',
   migrationPlan: 'Clean Wipe → Bazzite Linux (KDE Plasma Desktop, AMD GPU)',
   currentRigSummary: 'Ryzen 5 2600 · RX 6700 XT 12GB · B450M DS3H V2 (BIOS F1) · 16GB DDR4 · 512GB NVMe · EVGA 750 GQ',
 };
@@ -185,16 +185,16 @@ export const PART_SLOTS: PartSlot[] = [
     options: [
       {
         id: 'ryzen-7-5700x',
-        name: 'AMD Ryzen 7 5700X (8C/16T, Zen 3, 65W — Newegg w/ BFF23 + FREE Cooler)',
+        name: 'AMD Ryzen 7 5700X (8C/16T, Zen 3, 65W — Ordered Newegg w/ BFF23 + FREE Cooler)',
         shortName: 'Ryzen 7 5700X + Cooler',
         price: 159.0,
         defaultChannel: 'online',
-        badge: 'Free Cooler (BFF23)',
+        badge: 'Secured (Dec 4 ETA)',
         specs: [
-          'Live-verified Newegg BF deal: $189 − $30 promo code BFF23 = $159.00 (Sold & Shipped by Newegg, Free Shipping)',
-          'Includes FREE Rosewill RWGCM2-51D 120mm 5-heatpipe digital air cooler ($39.99 value — saves ~$18 vs buying separately!)',
+          'ORDERED Nov 27 on Newegg: $189 − $30 promo BFF23 = $159.00 ($172.12 OTD, Free Shipping, arrives Dec 4)',
+          'Includes FREE Rosewill RWGCM2-51D 120mm 5-heatpipe digital air cooler ($39.99 value, thermal paste included)',
           '8 Cores / 16 Threads · 32 MB L3 · 65W TDP — ideal match for B450M DS3H V2 budget VRMs',
-          'Backup Amazon link: $152.99 (Sold by Amazon, no cooler, low stock) — Micro Center Austin does NOT carry the 5700X',
+          '+45% to +70% gaming uplift over Ryzen 5 2600 + much faster Proton shader compiles on Bazzite',
         ],
         notes:
           'Hands-down the best verified AM4 deal on Black Friday 2026: runs cool and quiet on Caleb’s B450M DS3H V2, unlocks the RX 6700 XT immediately, and throws in a free 5-heatpipe 120mm cooler.',
@@ -319,21 +319,21 @@ export const PART_SLOTS: PartSlot[] = [
     options: [
       {
         id: 'keep-existing-cooler',
-        name: 'FREE Rosewill RWGCM2-51D 120mm Digital Air Cooler (Included w/ Newegg 5700X)',
-        shortName: 'Free Newegg Cooler ($0)',
+        name: 'FREE Rosewill RWGCM2-51D 120mm Digital Air Cooler (Secured w/ Newegg 5700X)',
+        shortName: 'Rosewill 120mm ($0)',
         price: 0,
         defaultChannel: 'online',
-        badge: 'FREE w/ 5700X',
+        badge: 'Secured (FREE)',
         specs: [
-          'Bundled FREE ($39.99 value) when ordering the Ryzen 7 5700X from Newegg with promo code BFF23',
-          '5 copper heatpipes · 120mm PWM fan · AM4 & AM5 compatible — massive upgrade over the stock Wraith Stealth',
-          'Saves $17.90 vs buying a separate Amazon cooler (or $32.99 vs Micro Center Austin)',
-          'Also works as a $0 slot if reusing an existing aftermarket AM4 tower cooler',
+          'ORDERED FREE ($39.99 value) with the Newegg Ryzen 7 5700X bundle — arrives Dec 4',
+          '5 copper heatpipes · 220W TDP rated · 120mm PWM fan · 158mm tall · thermal paste included in box',
+          'AM4 & AM5 compatible — massive quiet cooling upgrade over the stock Ryzen 5 2600 Wraith Stealth',
+          'PWM cooling works 100% natively on Bazzite (leave internal USB header unplugged if you skip the top readout)',
         ],
         notes:
-          'Default $0 pick paired with Newegg’s Ryzen 7 5700X bundle! If you buy the 5700X from Amazon instead (or if Newegg’s free gift expires), switch to the $17.90 Assassin X 120 SE.',
+          'Secured at $0 with the Newegg 5700X! Verify ≥159mm case cooler height clearance; if Caleb’s case is unusually slim, the 148mm Thermalright Assassin X 120 SE ($17.90 on Amazon) is the backup.',
         watchOut:
-          'Peel the protective plastic film off the cold plate before mounting, and check your case cooler height clearance!',
+          'Peel the protective plastic film off the cold plate before mounting, and double-check 158mm case height clearance!',
         linuxTag: 'AM4/AM5 PWM native',
         links: [
           {
@@ -430,9 +430,9 @@ export const PART_SLOTS: PartSlot[] = [
   {
     id: 'ssd',
     title: 'Primary NVMe SSD (Clean Bazzite Install)',
-    subtitle: 'B450M DS3H V2 has only 1× M.2 slot — swap out the cramped 512GB Toshiba for 1TB or 2TB',
+    subtitle: 'B450M DS3H V2 has only 1× M.2 slot — Inland TN320 1TB 3D TLC secured at Micro Center Austin!',
     icon: 'SSD',
-    defaultOptionId: 'wd-sn580-1tb-online',
+    defaultOptionId: 'inland-tn320-1tb-mc',
     options: [
       {
         id: 'wd-sn580-1tb-online',
@@ -478,12 +478,12 @@ export const PART_SLOTS: PartSlot[] = [
         price: 149.99,
         capacityTb: 1,
         defaultChannel: 'microcenter',
-        badge: '25+ In Stock (MC)',
+        badge: 'Secured (MC Austin)',
         specs: [
-          'Live-verified Nov 27: 25+ in stock at Micro Center Austin ($149.99, reg $399.99)',
-          '3D TLC NAND — matches the B450M DS3H V2’s PCIe 3.0 x4 slot natively',
-          'Same price as Amazon’s KLEVV CRAS C910 — only worth it if already making an Austin pickup trip',
-          'Saves $200 vs Austin’s $349.99 2TB shelf floor (Crucial P510 SKU 843102)',
+          'SECURED Nov 28 at Micro Center Austin ($149.99, Aisle 70)',
+          'True 3D TLC NAND — natively matches the B450M DS3H V2’s PCIe 3.0 x4 M.2 slot',
+          'Doubles current storage (~931 GiB usable → ~900 GiB free after clean Bazzite install!)',
+          'Avoids the slower QLC Inland QN450 ($169.99) and saves $200 vs 2TB shelf floors',
         ],
         notes:
           'Reliable in-store Austin pick with full 3D TLC endurance. Skip the $169.99 QLC Inland QN450 right next to it on the shelf.',
@@ -674,27 +674,50 @@ export const PART_SLOTS: PartSlot[] = [
   {
     id: 'monitor',
     title: 'Gaming Monitor Upgrade (High-Refresh 1440p IPS)',
-    subtitle: 'BenQ EW3270U is 4K/60Hz — a $136–$169 27" 1440p high-refresh IPS monitor transforms RX 6700 XT feel!',
+    subtitle: 'Acer Nitro MGB270U 27" 1440p 144Hz IPS secured at Micro Center Austin ($109.99) — pair w/ BenQ 4K!',
     icon: 'DISP',
-    defaultOptionId: 'online-1440p-180hz',
+    defaultOptionId: 'acer-nitro-1440p-mc',
     options: [
       {
+        id: 'acer-nitro-1440p-mc',
+        name: 'Acer Nitro MGB270U P2biipx 27" 1440p 144Hz IPS (MC Austin · SKU 111120)',
+        shortName: 'Acer Nitro 1440p 144Hz',
+        price: 109.99,
+        defaultChannel: 'microcenter',
+        badge: 'Secured ($110 MC)',
+        specs: [
+          'SECURED Nov 28 at Micro Center Austin: $109.99 brand new (Reg $149.99, Save $40, 3-yr warranty)',
+          '27" 2560×1440 WQHD · 144Hz · IPS · 99% sRGB · 250 nits · AMD FreeSync · 75×75 VESA',
+          'Ports: 2× HDMI 2.1 + 1× DisplayPort 1.4 (HDMI cable included in box; supports 144Hz over DP or HDMI)',
+          'Sweet-spot 1440p match for the RX 6700 XT 12GB — keep BenQ 32" 4K/60Hz as 2nd display!',
+        ],
+        notes:
+          'Unbeatable $109.99 brand-new 27" 1440p 144Hz IPS steal from Micro Center Austin — keeps the entire build under $450 pre-tax while unlocking smooth high-refresh 1440p gaming on the RX 6700 XT.',
+        watchOut:
+          'Box ships with an HDMI cable — for best AMD Linux VRR/FreeSync support on Bazzite Wayland, connect via DisplayPort 1.4 into the RX 6700 XT if you have a DP cable (otherwise HDMI works at 144Hz too). Set 144Hz + Adaptive Sync = Automatic in KDE Display Settings.',
+        linuxTag: '1440p 144Hz FreeSync',
+        links: [
+          {
+            label: 'MC Acer MGB270U ($109.99)',
+            url: 'https://www.microcenter.com/product/717766/acer-nitro-mgb270u-p2biipx-27-2k-wqhd-(2560-x-1440)-144hz-gaming-monitor',
+            channel: 'microcenter',
+          },
+        ],
+      },
+      {
         id: 'online-1440p-180hz',
-        name: 'AOC Q27G41ZE 27" 1440p 240Hz Native / 260Hz OC IPS (Amazon · Ships Free)',
+        name: 'AOC Q27G41ZE 27" 1440p 240Hz Native / 260Hz OC IPS (Amazon · Comparison)',
         shortName: 'AOC 1440p 240Hz IPS',
         price: 135.99,
         defaultChannel: 'online',
-        badge: '365-Day Low ($136)',
+        badge: 'Online Alt ($136)',
         specs: [
-          'Live-verified Nov 27 on Amazon: $135.99 (Ships & Sold by Amazon.com, Prime Two-Day Sun Nov 29, List $159.99)',
+          'Amazon Black Friday reference: $135.99 (Ships & Sold by Amazon.com, List $159.99)',
           '27" 2560×1440 QHD · 240Hz Native (260Hz OC) · 0.3ms · IPS · Adaptive-Sync / FreeSync · 3-yr warranty',
-          'Beats Micro Center Austin’s $149.99 monitor by $14 AND skips the 1.5-hour round-trip drive!',
-          'No built-in speakers (Caleb uses Corsair VOID PRO headset); keep BenQ 32" 4K as 2nd display via dual DP',
+          'No built-in speakers; $26 more than the $109.99 Acer Nitro picked up in Austin',
         ],
         notes:
-          'Killer 100% online Black Friday value — absurd 240Hz/260Hz IPS smoothness for $135.99 shipped straight to your door. Backup with built-in speakers: Acer Nitro KG271U 180Hz IPS at $134.99.',
-        watchOut:
-          'Verify whether a DisplayPort cable is in the box on arrival (reviews are split — keep a spare DP 1.4 cable handy or pick the ASUS VG27AQ3A below for a guaranteed DP cable).',
+          'Strong online alternative if not making a Micro Center trip.',
         linuxTag: '1440p 240Hz FreeSync',
         links: [
           {
@@ -702,30 +725,22 @@ export const PART_SLOTS: PartSlot[] = [
             url: 'https://www.amazon.com/dp/B0FF5HXGJK',
             channel: 'online',
           },
-          {
-            label: 'Amazon Acer 180Hz ($134.99)',
-            url: 'https://www.amazon.com/dp/B0D8LH2VSP',
-            channel: 'online',
-          },
         ],
       },
       {
         id: 'asus-tuf-1440p-amazon',
-        name: 'ASUS TUF Gaming VG27AQ3A 27" 1440p 180Hz Fast IPS (Amazon · DP Cable + Speakers)',
+        name: 'ASUS TUF Gaming VG27AQ3A 27" 1440p 180Hz Fast IPS (Amazon · Comparison)',
         shortName: 'ASUS TUF 180Hz (Amazon)',
         price: 168.99,
         defaultChannel: 'online',
-        badge: 'DP Cable Included',
+        badge: 'Online Alt ($169)',
         specs: [
-          'Live-verified Nov 27 on Amazon: $168.99 (Black Friday Deal, Ships & Sold by Amazon.com, Prime Wed Dec 2)',
-          '27" 2560×1440 QHD · 180Hz · 1ms Fast IPS · FreeSync Premium + ELMB Sync · Built-in speakers · 3-yr warranty',
-          'DisplayPort cable EXPLICITLY confirmed in official Package Contents (zero extra cable hunting!)',
-          'Zero 1.5-hour drive to Austin; keep BenQ 32" 4K as a secondary monitor via dual DisplayPort',
+          'Amazon Black Friday reference: $168.99 (Ships & Sold by Amazon.com)',
+          '27" 2560×1440 QHD · 180Hz · 1ms Fast IPS · FreeSync Premium + ELMB Sync · Built-in speakers',
+          'DisplayPort cable included in box; $59 more than the $109.99 Acer Nitro picked up in Austin',
         ],
         notes:
-          'Top zero-hassle plug-and-play online monitor if you want ASUS TUF build quality, built-in speakers, and a guaranteed DisplayPort cable right in the box.',
-        watchOut:
-          'Set refresh rate to 180Hz + Adaptive Sync = Automatic in Bazzite KDE Plasma Display Settings.',
+          'Higher-priced online alternative with speakers and bundled DisplayPort cable.',
         linuxTag: '1440p 180Hz FreeSync',
         links: [
           {
@@ -736,45 +751,19 @@ export const PART_SLOTS: PartSlot[] = [
         ],
       },
       {
-        id: 'asus-tuf-1440p-mc',
-        name: 'ASUS TUF Gaming VG27AQE5A 27" QHD 1440p 165Hz (MC Austin · SKU 098384)',
-        shortName: 'ASUS TUF 165Hz (MC)',
-        price: 149.99,
-        defaultChannel: 'microcenter',
-        badge: '25+ In Stock (MC)',
-        specs: [
-          'Live-verified Nov 27 at Micro Center Austin: $149.99 (down from $179.99, 25+ in stock, also shippable)',
-          '27" 2560×1440 QHD · 165Hz · 0.3ms IPS · FreeSync · DisplayPort 1.4 cable included in box',
-          'Heads-up: all 4 eligible ASUS ROG "Free Gift" items are sold out / not carried for Austin store pickup',
-          'Skip the 1.5-hour drive unless already going to Micro Center — Amazon’s $135.99 AOC 240Hz is cheaper!',
-        ],
-        notes:
-          'Solid in-store backup if you make an Austin trip, though Amazon’s $135.99 AOC 240Hz and $168.99 ASUS VG27AQ3A save the 1.5-hour round-trip drive.',
-        watchOut:
-          'Set refresh rate to 165Hz + Adaptive Sync = Automatic in KDE Plasma Display Settings.',
-        linuxTag: '1440p 165Hz FreeSync',
-        links: [
-          {
-            label: 'MC VG27AQE5A ($149.99)',
-            url: 'https://www.microcenter.com/product/716717/asus-tuf-gaming-vg27aqe5a-27-2k-qhd-(2560-x-1440)-165hz-gaming-monitor',
-            channel: 'microcenter',
-          },
-        ],
-      },
-      {
         id: 'keep-benq-4k60',
         name: 'Keep BenQ EW3270U (32" 4K 3840×2160 @ 60Hz, HDR, FreeSync)',
         shortName: 'Keep BenQ 4K/60 ($0)',
         price: 0,
         defaultChannel: 'keep',
-        badge: 'Keep Existing',
+        badge: '2nd Screen ($0)',
         specs: [
-          'Crisp 32" 4K panel for desktop, coding, media, and RPGs at 60 FPS',
+          'Crisp 32" 4K panel — now ideal as Caleb’s secondary display for Discord, browser, and media!',
           'Connect via DisplayPort (not HDMI!) for reliable VRR / FreeSync & 10-bit Wayland color',
-          'Use AMD FSR Quality/Balanced or 1440p/1080p scaling in heavy AAA games',
+          'Try 125%–150% fractional scaling in KDE Plasma Wayland for sharp desktop text',
         ],
         notes:
-          'Zero-dollar option if you want to hold off on a high-refresh gaming screen for now.',
+          'Zero-dollar reference if skipping a gaming display; with the Acer Nitro 1440p/144Hz secured, run both in dual-screen!',
         linuxTag: 'Wayland DisplayPort VRR',
         links: [],
       },
@@ -782,59 +771,25 @@ export const PART_SLOTS: PartSlot[] = [
   },
   {
     id: 'extras',
-    title: 'Migration Extras (Old NVMe Enclosure / Cables)',
-    subtitle: 'Handy add-ons for a stress-free clean Bazzite wipe — EVGA 750 GQ (750W Gold) is already confirmed!',
+    title: 'Migration Extras (Old NVMe Enclosure / USB Stick)',
+    subtitle: 'Inland USB-C NVMe Enclosure + 32GB USB 3.1 secured at Micro Center Austin — EVGA 750 GQ already confirmed!',
     icon: 'UTIL',
-    defaultOptionId: 'nvme-enclosure-usb',
+    defaultOptionId: 'dp-cable-usb-mc',
     options: [
-      {
-        id: 'nvme-enclosure-usb',
-        name: 'UGREEN 10Gbps USB-C NVMe Enclosure ($16.14) + Silicon Power 32GB USB 3.2 ($8.97)',
-        shortName: 'UGREEN Enclosure + USB',
-        price: 25.11,
-        defaultChannel: 'online',
-        badge: 'Clean-Wipe Lifesaver',
-        specs: [
-          'Live-verified Nov 27 on Amazon (Prime Two-Day Sun Nov 29): UGREEN RTL9210 10Gbps tool-free enclosure ($16.14, includes USB-C & USB-A cables)',
-          'Silicon Power Blaze B30 32GB USB 3.2 Gen 1 ($8.97, official store, 11 left — backup PNY 32GB $9.56)',
-          'Recycles Caleb’s old 512GB Toshiba NVMe untouched into an external USB drive for stress-free Windows file recovery',
-          'Handles Gigabyte BIOS F68 (FAT32) + Bazzite KDE Plasma installer ISO cleanly',
-        ],
-        notes:
-          'Smartest $25 insurance policy for a single-M.2-slot clean wipe: remove the old 512GB Toshiba untouched, install Bazzite onto the brand-new 1TB NVMe, and plug the old drive into USB whenever you need files!',
-        linuxTag: 'Plug-and-play NTFS read',
-        links: [
-          {
-            label: 'Amazon UGREEN ($16.14)',
-            url: 'https://www.amazon.com/dp/B09T97Z7DM',
-            channel: 'online',
-          },
-          {
-            label: 'Amazon 32GB USB ($8.97)',
-            url: 'https://www.amazon.com/dp/B0HQ4CKWJF',
-            channel: 'online',
-          },
-          {
-            label: 'Newegg KingSpec ($15.99)',
-            url: 'https://www.newegg.com/kingspec-m-2-nvme-ssd-enclosure/p/N82E16817951002',
-            channel: 'online',
-          },
-        ],
-      },
       {
         id: 'dp-cable-usb-mc',
         name: 'Inland USB-C NVMe Enclosure ($19.99) + Micro Center 32GB USB 3.1 ($7.99)',
         shortName: 'Inland Enclosure + USB (MC)',
         price: 27.98,
         defaultChannel: 'microcenter',
-        badge: 'In-Store Austin',
+        badge: 'Secured (MC Austin)',
         specs: [
-          'Live-verified Nov 27 at Micro Center Austin: Inland tool-free NVMe enclosure ($19.99, 4 in stock)',
-          'Micro Center 32GB SuperSpeed USB 3.1 flash drive ($7.99, 25+ in stock) for Q-Flash BIOS + Bazzite ISO',
-          'Only needed if buying everything in-store at Austin (Amazon’s UGREEN + SP pair is $2.87 cheaper with Prime!)',
+          'SECURED Nov 28 at Micro Center Austin: Inland tool-free USB-C NVMe enclosure ($19.99, SKU 364190)',
+          'Micro Center 32GB SuperSpeed USB 3.1 flash drive ($7.99, SKU 482091) for Gigabyte Q-Flash BIOS F68 + Bazzite ISO',
+          'Recycles Caleb’s old 512GB Toshiba NVMe untouched into an external USB-C drive for zero-risk Windows file recovery',
         ],
         notes:
-          'Same-day Austin pickup bundle if you decide to make the drive anyway.',
+          'Picked up in-store at Austin! Pull the old 512GB Toshiba untouched, clean-install Bazzite on the new 1TB Inland TN320, and mount the old drive via USB whenever you need files.',
         linuxTag: 'Plug-and-play NTFS read',
         links: [
           {
@@ -846,6 +801,34 @@ export const PART_SLOTS: PartSlot[] = [
             label: 'MC 32GB USB ($7.99)',
             url: 'https://www.microcenter.com/product/658458/micro-center-32gb-superspeed-usb-31-(gen-1)-flash-drive',
             channel: 'microcenter',
+          },
+        ],
+      },
+      {
+        id: 'nvme-enclosure-usb',
+        name: 'UGREEN 10Gbps USB-C NVMe Enclosure ($16.14) + Silicon Power 32GB USB 3.2 ($8.97)',
+        shortName: 'UGREEN Enclosure + USB',
+        price: 25.11,
+        defaultChannel: 'online',
+        badge: 'Online Alt ($25)',
+        specs: [
+          'Amazon alternative: UGREEN RTL9210 10Gbps tool-free enclosure ($16.14, includes USB-C & USB-A cables)',
+          'Silicon Power Blaze B30 32GB USB 3.2 Gen 1 ($8.97)',
+          'Same clean-wipe workflow if ordering online instead of picking up at Micro Center',
+        ],
+        notes:
+          'Online comparison option for the same NVMe enclosure + USB clean-wipe workflow.',
+        linuxTag: 'Plug-and-play NTFS read',
+        links: [
+          {
+            label: 'Amazon UGREEN ($16.14)',
+            url: 'https://www.amazon.com/dp/B09T97Z7DM',
+            channel: 'online',
+          },
+          {
+            label: 'Amazon 32GB USB ($8.97)',
+            url: 'https://www.amazon.com/dp/B0HQ4CKWJF',
+            channel: 'online',
           },
         ],
       },
@@ -894,37 +877,37 @@ export const PART_SLOTS: PartSlot[] = [
 
 export const UPGRADE_PRESETS: UpgradePreset[] = [
   {
+    id: 'caleb-final-build',
+    name: '✓ Secured Build',
+    tagline: '5700X + Free Cooler + Inland 1TB + Acer 1440p/144Hz',
+    budgetHint: 500,
+    selections: {
+      cpu: 'ryzen-7-5700x',
+      cooler: 'keep-existing-cooler',
+      ssd: 'inland-tn320-1tb-mc',
+      ram: KEEP_RAM_OPTION_ID,
+      monitor: 'acer-nitro-1440p-mc',
+      extras: 'dp-cable-usb-mc',
+    },
+  },
+  {
     id: 'bazzite-ready',
-    name: '1. Bazzite Ready',
-    tagline: '5700X + Free Cooler + KLEVV 1TB · Keep BenQ',
+    name: '2. No-Monitor Min',
+    tagline: '5700X + Free Cooler + 1TB · Keep BenQ 4K/60',
     budgetHint: 325,
     selections: {
       cpu: 'ryzen-7-5700x',
       cooler: 'keep-existing-cooler',
-      ssd: 'wd-sn580-1tb-online',
+      ssd: 'inland-tn320-1tb-mc',
       ram: KEEP_RAM_OPTION_ID,
       monitor: 'keep-benq-4k60',
       extras: 'no-extras',
     },
   },
   {
-    id: 'am4-sweet-spot',
-    name: '2. AM4 Clean-Wipe',
-    tagline: '5700X + Free Cooler + 1TB + Enclosure (Online)',
-    budgetHint: 350,
-    selections: {
-      cpu: 'ryzen-7-5700x',
-      cooler: 'keep-existing-cooler',
-      ssd: 'wd-sn580-1tb-online',
-      ram: KEEP_RAM_OPTION_ID,
-      monitor: 'keep-benq-4k60',
-      extras: 'nvme-enclosure-usb',
-    },
-  },
-  {
     id: 'am4-online-1440p',
-    name: '3. Online + 1440p/240Hz',
-    tagline: 'Zero Drive · 5700X + 1TB + AOC 240Hz + Extras',
+    name: '3. All-Online 240Hz',
+    tagline: 'Newegg + Amazon · KLEVV 1TB + AOC 240Hz',
     budgetHint: 500,
     selections: {
       cpu: 'ryzen-7-5700x',
@@ -937,8 +920,8 @@ export const UPGRADE_PRESETS: UpgradePreset[] = [
   },
   {
     id: 'am4-asus-1440p',
-    name: '4. Online + ASUS 180Hz',
-    tagline: 'Zero Drive · ASUS VG27AQ3A (DP Cable + Speakers)',
+    name: '4. All-Online ASUS',
+    tagline: 'Newegg + Amazon · ASUS VG27AQ3A 180Hz',
     budgetHint: 525,
     selections: {
       cpu: 'ryzen-7-5700x',
@@ -951,7 +934,7 @@ export const UPGRADE_PRESETS: UpgradePreset[] = [
   },
   {
     id: 'am5-matx-jump',
-    name: '5. AM5 mATX Jump',
+    name: '5. AM5 mATX Ref',
     tagline: 'MC Austin 7500X3D + B850M + 16GB DDR5 + 1TB',
     budgetHint: 600,
     selections: {
@@ -1033,60 +1016,60 @@ export const BAZZITE_COMPAT_MATRIX: BazziteCompatItem[] = [
     command: '/etc/udev/rules.d/99-keychron.rules',
   },
   {
-    hardware: 'BenQ EW3270U (32" 4K @ 60Hz)',
-    category: 'Display · FreeSync & HDR',
-    verdict: 'Great via DisplayPort',
+    hardware: 'Acer Nitro MGB270U (27" 1440p/144Hz) + BenQ EW3270U (32" 4K/60Hz)',
+    category: 'Dual Display · FreeSync & Wayland',
+    verdict: 'Great (Use DP 1.4)',
     tone: 'teal',
     details:
-      'KDE Plasma Wayland delivers sharp fractional scaling, FreeSync/VRR, and HDR controls on AMD GPUs when wired over DisplayPort.',
-    setupTip: 'Always plug DisplayPort directly into the RX 6700 XT (avoid HDMI 2.0 bandwidth/VRR quirks on Linux).',
+      'KDE Plasma Wayland handles mixed-DPI, mixed-refresh dual displays (144Hz primary + 60Hz secondary) cleanly on AMD GPUs with per-monitor scaling and FreeSync/VRR.',
+    setupTip: 'Wire both into the RX 6700 XT — use DisplayPort 1.4 for seamless AMD Linux VRR/FreeSync (note: the Acer Nitro ships with an HDMI cable in the box, which also supports 144Hz if no spare DP cable is handy).',
   },
 ];
 
 export const AUSTIN_SYNERGY_STOPS: AustinSynergyStop[] = [
   {
     id: 'austin-monitor',
-    aisle: 'Monitors · SKU 098384',
-    title: 'ASUS TUF VG27AQE5A 27" 1440p 165Hz ($149.99)',
-    highlightPick: '25+ in stock at Austin · -$30 Black Friday Deal (DP cable in box)',
+    aisle: 'Monitors · SKU 111120 ✓',
+    title: 'Acer Nitro MGB270U 27" 1440p 144Hz IPS ($109.99 — Secured!)',
+    highlightPick: 'Picked up Nov 28 at Micro Center Austin · -$40 off reg $149.99',
     notes: [
-      'Pairs dramatically better with Caleb’s RX 6700 XT than fighting 4K frame budgets on the 60Hz BenQ.',
-      'Heads-up: all 4 eligible ASUS ROG "Free Gift" promos are sold out / not carried for Austin pickup — and Amazon’s $135.99 AOC 240Hz IPS beats it with zero drive!',
+      'Brand-new 27" 1440p 144Hz IPS for $109.99 — sweet-spot match for Caleb’s RX 6700 XT and kept the entire build under $450 pre-tax!',
+      'Keep the 32" BenQ 4K/60Hz as a secondary display for Discord/browser/media alongside the Acer 1440p/144Hz primary.',
     ],
-    skipNote: 'Skip the 1.5-hour round-trip drive unless buying everything in Austin — Amazon’s $135.99 AOC 240Hz or $168.99 ASUS VG27AQ3A ship free to your door.',
+    skipNote: 'Box includes an HDMI cable — use a DisplayPort 1.4 cable on the RX 6700 XT if available for best AMD Linux VRR/FreeSync.',
   },
   {
     id: 'austin-platform',
     aisle: 'BYOPC · Bundle 5007384',
-    title: 'AM5 7500X3D mATX Bundle ($399.99)',
-    highlightPick: 'Bundle 5007384 (25+ in stock): 7500X3D + ASRock B850M-C mATX + 16GB DDR5',
+    title: 'AM5 7500X3D mATX Bundle ($399.99 — Skipped)',
+    highlightPick: 'Stuck with AM4! Saved ~$241 by grabbing the $159 Newegg 5700X + free cooler',
     notes: [
-      'Because Caleb’s current board is Micro-ATX, the B850M-C mATX bundle drops straight into his existing case with the CPU already pre-installed.',
-      'Note: Austin does NOT carry the AM4 Ryzen 7 5700X (closest in-store AM4 is the $199.99 5800XT without cooler).',
+      'Kept Caleb’s Gigabyte B450M DS3H V2 + 16GB DDR4-3200 — massive cost savings while unlocking the RX 6700 XT.',
+      'Skipped paying $134.99–$349.99 in-store for inflated standalone DDR4 (Bazzite runs very lean on 16GB!).',
     ],
-    skipNote: 'Skip paying $134.99+ in-store for standalone DDR4 (SKU 348201) — keep 16GB on Bazzite or hunt a sub-$60 online deal.',
+    skipNote: 'Remember to flash Gigabyte B450M DS3H V2 BIOS from F1 → F67/F68+ BEFORE pulling out the Ryzen 5 2600!',
   },
   {
     id: 'austin-ssd-cooler',
-    aisle: 'Aisle 70 (SSDs) & Aisle 66 (Cooling)',
-    title: 'Inland TN320 1TB TLC ($149.99) + Assassin X 120R ($32.99)',
-    highlightPick: 'Live Nov 27: 25+ TN320 in stock · only 3 Assassin X 120R left',
+    aisle: 'Aisle 70 · SKU 529776 ✓',
+    title: 'Inland TN320 1TB 3D TLC NVMe ($149.99 — Secured!)',
+    highlightPick: 'Picked up Nov 28 at Micro Center Austin · True 3D TLC NAND',
     notes: [
-      'Inland TN320 1TB TLC matches Amazon’s $149.99 KLEVV CRAS C910 Gen 4 TLC — no need to drive just for the SSD.',
-      'No PSU purchase needed — Caleb’s EVGA 750 GQ (750W 80+ Gold) is already confirmed!',
+      'Natively matches the B450M DS3H V2’s PCIe 3.0 x4 M.2 slot with ~900 GiB free after clean Bazzite install.',
+      'No PSU or cooler purchase needed in-store — EVGA 750 GQ (750W Gold) is confirmed and Newegg included a free Rosewill 120mm cooler!',
     ],
-    skipNote: 'Skip the $169.99 Inland QN450 (slower QLC for $20 more) and skip $349.99 regular 2TB shelf prices.',
+    skipNote: 'Cleanly dodged the slower $169.99 QLC Inland QN450 right next to it on the shelf.',
   },
   {
     id: 'austin-checkout',
-    aisle: 'Checkout & Cables · Small Extras',
-    title: 'Zero-Friction Migration Extras',
-    highlightPick: 'MC 32GB USB 3.1 ($7.99, 25+ in stock) + Inland NVMe Enclosure ($19.99, 4 in stock)',
+    aisle: 'Aisle 68 & Checkout ✓',
+    title: 'Migration Extras ($27.98 — Secured!)',
+    highlightPick: 'Inland USB-C NVMe Enclosure ($19.99, SKU 364190) + MC 32GB USB 3.1 ($7.99, SKU 482091)',
     notes: [
-      'Micro Center 32GB SuperSpeed USB 3.1 ($7.99) handles both Gigabyte Q-Flash BIOS F68 (FAT32) and the Bazzite KDE Plasma ISO.',
-      'Inland tool-free USB-C NVMe enclosure ($19.99) lets you pull Windows files off the old 512GB Toshiba later (Amazon’s UGREEN $16.14 + SP 32GB $8.97 saves ~$3 with Prime).',
+      'Use the 32GB USB 3.1 stick first for Gigabyte Q-Flash BIOS F68 (FAT32), then flash the Bazzite KDE Plasma ISO onto it.',
+      'Pop the untouched 512GB Toshiba NVMe into the Inland USB-C enclosure after swapping drives for zero-stress Windows file recovery.',
     ],
-    skipNote: 'Payment tip: paying with a Micro Center Insider Credit Card enables remote 30-day price protection via Live Chat (debit/Visa/MC require returning in-store with the physical card).',
+    skipNote: 'Keep the Windows 10 drive intact inside the USB enclosure for a couple weeks until Caleb confirms everything works great on Bazzite.',
   },
 ];
 
@@ -1098,8 +1081,8 @@ export const CHECKLIST_PHASES: ChecklistPhase[] = [
     items: [
       {
         id: 'check-psu-cooler',
-        text: 'Pop the PC side panel to check existing case CPU cooler height clearance (EVGA 750 GQ 750W Gold PSU is already confirmed!)',
-        tip: 'Verify ~155–160mm cooler height clearance for the bundled Rosewill 120mm tower cooler (or ≥149mm for the Thermalright Assassin X 120 SE).',
+        text: 'Pop the PC side panel to confirm ≥159mm case cooler clearance for the arriving Rosewill RWGCM2-51D (EVGA 750 GQ 750W Gold PSU is confirmed!)',
+        tip: 'The free Newegg Rosewill 120mm cooler is 158mm tall and includes thermal paste in the box. If Caleb’s case is extra slim, grab the 148mm Thermalright Assassin X 120 SE ($17.90 on Amazon).',
       },
       {
         id: 'check-anticheat',
@@ -1156,12 +1139,13 @@ export const CHECKLIST_PHASES: ChecklistPhase[] = [
       },
       {
         id: 'swap-nvme',
-        text: 'Unscrew the 512GB Toshiba NVMe from the M.2 slot and install the new 1TB/2TB NVMe SSD',
-        tip: 'Store the old 512GB Toshiba safely in its anti-static bag or pop it into the USB-C NVMe enclosure.',
+        text: 'Unscrew the 512GB Toshiba NVMe from the M.2 slot and install the new Inland TN320 1TB NVMe SSD',
+        tip: 'Pop the untouched 512GB Toshiba straight into the Inland USB-C NVMe enclosure so you can read any Windows files/saves from Bazzite later.',
       },
       {
         id: 'optional-ram-dp',
-        text: 'Install optional +16GB DDR4 sticks (AM4) or single 16GB DDR5 stick in slot A2 (AM5), and wire the monitor via DisplayPort into the RX 6700 XT',
+        text: 'Connect the new Acer Nitro MGB270U (1440p/144Hz primary) and BenQ EW3270U (4K/60Hz secondary) directly into the RX 6700 XT',
+        tip: 'Use DisplayPort 1.4 where available for rock-solid AMD Linux FreeSync/VRR (the Acer box includes an HDMI cable if you need it for one of the screens).',
       },
     ],
   },
@@ -1193,8 +1177,8 @@ export const CHECKLIST_PHASES: ChecklistPhase[] = [
     items: [
       {
         id: 'kde-display-vrr',
-        text: 'Open KDE System Settings → Display & Monitor: confirm native resolution, refresh rate (60Hz, 180Hz, or 240Hz), Adaptive Sync (Automatic), and HDR if desired',
-        tip: 'On the 32" 4K BenQ, try 125%–150% fractional scaling in KDE Wayland for razor-sharp text.',
+        text: 'Open KDE System Settings → Display & Monitor: set Acer Nitro MGB270U to 2560×1440 @ 144Hz (Primary) + Adaptive Sync = Automatic, and BenQ 4K @ 60Hz (Secondary)',
+        tip: 'On the 32" 4K BenQ, try 125%–150% fractional scaling in KDE Wayland for razor-sharp text alongside 100% on the 27" 1440p Acer.',
       },
       {
         id: 'setup-razer',
